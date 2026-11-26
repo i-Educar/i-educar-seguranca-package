@@ -34,7 +34,7 @@ final class UsuariosAdminController extends Controller
             ->leftJoin('pmieducar.tipo_usuario as t', 't.cod_tipo_usuario', '=', 'u.ref_cod_tipo_usuario')
             ->select([
                 'u.cod_usuario',
-                'f.login',
+                'f.matricula as login',
                 'f.email',
                 'f.ativo as funcionario_ativo',
                 'u.ativo as usuario_ativo',
@@ -48,7 +48,7 @@ final class UsuariosAdminController extends Controller
         if ($q !== '') {
             $like = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $q).'%';
             $query->where(function ($w) use ($like): void {
-                $w->where('f.login', 'ilike', $like)
+                $w->where('f.matricula', 'ilike', $like)
                     ->orWhere('p.nome', 'ilike', $like)
                     ->orWhere('f.email', 'ilike', $like);
             });
