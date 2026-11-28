@@ -1,86 +1,51 @@
-# Pacote Segurança — i-Educar 2.12
+# Segurança e autenticação avançada
 
-Pacote Buriti de **Segurança e Autenticação Avançada** para o i-Educar.
+Camada de segurança do i-Educar: MFA (TOTP), Passkeys, políticas de senha, sessões/dispositivos e auditoria de login.
 
-## Funcionalidades
+Composer: `buriti/i-educar-seguranca-package`
 
-- ✅ **Políticas de senha** configuráveis (comprimento, complexidade, histórico)
-- ✅ **MFA/TOTP** com apps autenticadores (Google Authenticator, etc)
-- ✅ **Recovery codes** para MFA
-- ✅ **Passkeys/WebAuthn** (Face ID, Touch ID, Windows Hello) — suporte básico
-- ✅ **Gestão de sessões** e dispositivos conectados
-- ✅ **Histórico de logins** com auditoria de IP/dispositivo
-- ✅ **Limite de sessões simultâneas** com revogação automática
-- ✅ **MFA challenge** pós-login
+## Para que serve
 
-## Instalação
+Eleva o padrão de acesso da SME e das escolas com autenticação multifator, chaves de acesso, regras de senha e visibilidade de sessões — sem alterar a identidade de negócio dos módulos pedagógicos.
 
-1. O pacote já está em `packages/buriti/i-educar-seguranca-package`
-2. Registrar no autoload do app (ver seção Integração)
-3. Rodar migrations:
-   ```bash
-   php artisan migrate --path=packages/buriti/i-educar-seguranca-package/database/migrations
-   ```
-4. Instalar dependências (se necessário):
-   ```bash
-   composer require pragmarx/google2fa bacon/bacon-qr-code
-   ```
+## Desenho de funções
 
-## Schema PostgreSQL
+| Função | Entrega |
+| --- | --- |
+| MFA TOTP | Segundo fator por aplicativo autenticador |
+| Passkeys | Autenticação sem senha quando suportado |
+| Política de senha | Regras configuráveis de complexidade e rotação |
+| Sessões e dispositivos | Gestão e revogação de acessos |
+| Auditoria de login | Trilha de tentativas e eventos de autenticação |
 
-O pacote cria o schema `seguranca` com as tabelas:
+## Quem usa
 
-- `politica_senha` — configuração de políticas (singleton)
-- `historico_senha` — senhas anteriores por usuário
-- `mfa_totp` — secrets MFA criptografados
-- `webauthn_credential` — credenciais passkey
-- `sessao_dispositivo` — sessões e dispositivos conectados
-- `login_evento` — auditoria de logins
+- Administradores
+- Todos os usuários autenticados
 
-## Configuração
+## Integrações
 
-Edite `config/seguranca.php` ou use variáveis de ambiente:
+- Autenticação do núcleo Laravel/i-Educar
+- Ambiente admin (política de senha)
 
-```env
-SEGURANCA_MFA_OBRIGATORIO=false
-SEGURANCA_PASSKEYS_ENABLED=true
-SEGURANCA_SESSOES_MAX=3
-SEGURANCA_SENHA_MIN_LENGTH=8
-```
+## Compatibilidade
 
-## Rotas Principais
+| Produto | Versão |
+| --- | --- |
+| **i-Educar** | **2.12.x** |
+| **i-Diário** | Portabilis i-Diário (API / SSO do núcleo) |
+| Pacote | `0.1.0` |
 
-**Admin (autenticado):**
-- `/seguranca` — Hub admin
-- `/seguranca/politicas` — Políticas de senha
-- `/seguranca/minha` — Painel do usuário (MFA, passkeys, sessões)
+Declarado em `composer.json` → `extra.ieducar` / `extra.idiario`.
 
-**Guest:**
-- `/seguranca/mfa/desafio` — Challenge pós-login
+## Documentação
 
-## Processos
+| Documento | Uso |
+| --- | --- |
+| [`EPIC.md`](./EPIC.md) | Escopo de produto, aceite e critérios |
+| [`ROADMAP.md`](./ROADMAP.md) | Fases e entregas |
+| [`TODO.md`](./TODO.md) | Backlog operacional |
 
-Faixa `882100-882105`:
-- **882100** — Raiz
-- **882101** — Políticas
-- **882102** — MFA
-- **882103** — Passkeys
-- **882104** — Sessões
-- **882105** — Config
+---
 
-## Integração com App
-
-Ver arquivo `EPIC.md` para detalhes de integração com:
-- `CatalogoModulos.php`
-- `DiretivasModulos.php`
-- `UserDashboardService.php`
-- Hook de política de senha
-- Hook de MFA no login
-
-## Passkeys
-
-⚠️ **Implementação básica** — O suporte a WebAuthn está em modo simplificado (desafio/verificação via cache). Para produção, considere usar biblioteca completa como `web-auth/webauthn-lib`.
-
-## Licença
-
-GPL-2.0-or-later (alinhado ao i-Educar)
+Licença: **GPL-2.0-or-later** · Organização [i-Educar](https://github.com/i-Educar)
