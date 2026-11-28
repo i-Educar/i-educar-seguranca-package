@@ -1,0 +1,9 @@
+{
+  "package": "i-educar-seguranca-package",
+  "composer": "buriti/i-educar-seguranca-package",
+  "version": "0.1.3",
+  "sha": "pending",
+  "full_sha": "pending",
+  "deployed_at": "2026-11-28T16:13:32Z",
+  "source": "github-actions"
+}
