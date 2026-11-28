@@ -6,7 +6,7 @@
 @section('lead', 'Os códigos anteriores foram invalidados. Guarde estes em local seguro.')
 
 @section('acoes-topo')
-    <a class="botao claro sm" href="{{ route('seguranca.minha.mfa') }}"><i class="fa fa-arrow-left"></i> MFA</a>
+    <a class="botao claro sm icone" href="{{ route('seguranca.minha.mfa') }}" title="MFA" aria-label="MFA"><i aria-hidden="true" class="fa fa-arrow-left"></i></a>
 @endsection
 
 @section('conteudo')

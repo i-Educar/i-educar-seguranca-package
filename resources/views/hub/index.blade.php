@@ -6,9 +6,9 @@
 @section('lead', 'Governança de contas, MFA, políticas e risco operacional do município.')
 
 @section('acoes-topo')
-    <a class="botao claro sm" href="{{ route('seguranca.minha.index') }}"><i class="fa fa-user-secret"></i> Minha segurança</a>
+    <a class="botao claro sm icone" href="{{ route('seguranca.minha.index') }}" title="Minha segurança" aria-label="Minha segurança"><i aria-hidden="true" class="fa fa-user-secret"></i></a>
     @if(!empty($podeUsuarios))
-        <a class="botao sm" href="{{ route('seguranca.usuarios.index') }}"><i class="fa fa-users"></i> Usuários</a>
+        <a class="botao sm icone" href="{{ route('seguranca.usuarios.index') }}" title="Usuários" aria-label="Usuários"><i aria-hidden="true" class="fa fa-users"></i></a>
     @endif
 @endsection
 

@@ -6,7 +6,7 @@
 @section('lead', 'Configure um autenticador TOTP para proteger o login.')
 
 @section('acoes-topo')
-    <a class="botao claro sm" href="{{ route('seguranca.minha.index') }}"><i class="fa fa-arrow-left"></i> Minha segurança</a>
+    <a class="botao claro sm icone" href="{{ route('seguranca.minha.index') }}" title="Minha segurança" aria-label="Minha segurança"><i aria-hidden="true" class="fa fa-arrow-left"></i></a>
 @endsection
 
 @section('conteudo')

@@ -6,8 +6,8 @@
 @section('lead', 'Login: '.$user->login.' · Ações de risco com efeito imediato em tokens, sessões e fatores.')
 
 @section('acoes-topo')
-    <a class="botao claro sm" href="{{ route('seguranca.usuarios.index') }}"><i class="fa fa-arrow-left"></i> Lista</a>
-    <a class="botao claro sm" href="{{ url('/intranet/educar_usuario_det.php?cod_usuario='.$user->getAuthIdentifier()) }}"><i class="fa fa-external-link"></i> Ficha legada</a>
+    <a class="botao claro sm icone" href="{{ route('seguranca.usuarios.index') }}" title="Lista" aria-label="Lista"><i aria-hidden="true" class="fa fa-arrow-left"></i></a>
+    <a class="botao claro sm icone" href="{{ url('/intranet/educar_usuario_det.php?cod_usuario='.$user- title="getAuthIdentifier()) }}&quot;> Ficha legada" aria-label="getAuthIdentifier()) }}&quot;> Ficha legada">getAuthIdentifier()) }}"><i aria-hidden="true" class="fa fa-external-link"></i></a>
 @endsection
 
 @section('conteudo')

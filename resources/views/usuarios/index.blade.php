@@ -6,8 +6,8 @@
 @section('lead', 'Suspender contas, revogar tokens/API keys e forçar logout. Suspensão de módulos e do município permanece em Configurações.')
 
 @section('acoes-topo')
-    <a class="botao claro sm" href="{{ route('seguranca.hub') }}"><i class="fa fa-arrow-left"></i> Painel</a>
-    <a class="botao claro sm" href="{{ url('/intranet/educar_usuario_lst.php') }}"><i class="fa fa-external-link"></i> Cadastro completo</a>
+    <a class="botao claro sm icone" href="{{ route('seguranca.hub') }}" title="Painel" aria-label="Painel"><i aria-hidden="true" class="fa fa-arrow-left"></i></a>
+    <a class="botao claro sm icone" href="{{ url('/intranet/educar_usuario_lst.php') }}" title="Cadastro completo" aria-label="Cadastro completo"><i aria-hidden="true" class="fa fa-external-link"></i></a>
 @endsection
 
 @section('conteudo')

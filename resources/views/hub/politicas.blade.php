@@ -6,7 +6,7 @@
 @section('lead', 'Regras aplicadas a todos os usuários do município na troca e criação de senha.')
 
 @section('acoes-topo')
-    <a class="botao claro sm" href="{{ route('seguranca.hub') }}"><i class="fa fa-arrow-left"></i> Painel</a>
+    <a class="botao claro sm icone" href="{{ route('seguranca.hub') }}" title="Painel" aria-label="Painel"><i aria-hidden="true" class="fa fa-arrow-left"></i></a>
 @endsection
 
 @section('conteudo')

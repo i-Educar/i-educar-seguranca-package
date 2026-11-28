@@ -6,8 +6,8 @@
 @section('lead', 'Tudo editável nesta tela e salvo no município — sem depender de .env ou arquivos de deploy.')
 
 @section('acoes-topo')
-    <a class="botao claro sm" href="{{ route('seguranca.hub') }}"><i class="fa fa-arrow-left"></i> Painel</a>
-    <a class="botao claro sm" href="{{ route('seguranca.hub.politicas') }}"><i class="fa fa-key"></i> Políticas de senha</a>
+    <a class="botao claro sm icone" href="{{ route('seguranca.hub') }}" title="Painel" aria-label="Painel"><i aria-hidden="true" class="fa fa-arrow-left"></i></a>
+    <a class="botao claro sm icone" href="{{ route('seguranca.hub.politicas') }}" title="Políticas de senha" aria-label="Políticas de senha"><i aria-hidden="true" class="fa fa-key"></i></a>
 @endsection
 
 @section('conteudo')

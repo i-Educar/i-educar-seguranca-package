@@ -6,8 +6,8 @@
 @section('lead', 'MFA, passkeys, sessões e histórico da sua conta.')
 
 @section('acoes-topo')
-    <a class="botao claro sm" href="{{ route('seguranca.sessoes.listar') }}"><i class="fa fa-desktop"></i> Sessões</a>
-    <a class="botao sm" href="{{ route('seguranca.minha.mfa') }}"><i class="fa fa-mobile"></i> MFA</a>
+    <a class="botao claro sm icone" href="{{ route('seguranca.sessoes.listar') }}" title="Sessões" aria-label="Sessões"><i aria-hidden="true" class="fa fa-desktop"></i></a>
+    <a class="botao sm icone" href="{{ route('seguranca.minha.mfa') }}" title="MFA" aria-label="MFA"><i aria-hidden="true" class="fa fa-mobile"></i></a>
 @endsection
 
 @section('conteudo')
