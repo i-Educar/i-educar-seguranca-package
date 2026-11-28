@@ -3,6 +3,7 @@
 namespace iEducar\Packages\BuritiSeguranca\Providers;
 
 use iEducar\Packages\BuritiSeguranca\Http\Middleware\ExigeMfaSePendente;
+use iEducar\Packages\BuritiSeguranca\Http\Middleware\ExigeSessaoNaoRevogada;
 use iEducar\Packages\BuritiSeguranca\Listeners\RegistrarLoginSeguranca;
 use iEducar\Packages\BuritiSeguranca\Services\ConfiguracaoService;
 use iEducar\Packages\BuritiSeguranca\Support\Acesso;
@@ -55,7 +56,9 @@ class SegurancaServiceProvider extends ServiceProvider
 
         $router = $this->app['router'];
         $router->aliasMiddleware('seguranca.mfa', ExigeMfaSePendente::class);
+        $router->aliasMiddleware('seguranca.sessao', ExigeSessaoNaoRevogada::class);
         $router->pushMiddlewareToGroup('web', ExigeMfaSePendente::class);
+        $router->pushMiddlewareToGroup('web', ExigeSessaoNaoRevogada::class);
 
         View::composer('seguranca::*', function ($view): void {
             $view->with('identidade', Identidade::tokens());

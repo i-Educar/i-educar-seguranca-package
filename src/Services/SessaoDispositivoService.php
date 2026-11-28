@@ -64,12 +64,15 @@ final class SessaoDispositivoService
                 'cookie_id' => $s->cookie_id,
                 'last_seen_at' => $s->last_seen_at,
                 'created_at' => $s->created_at,
-                'is_current' => $s->session_id === $sessionAtual,
+                'is_current' => $sessionAtual !== '' && hash_equals((string) $s->session_id, $sessionAtual),
             ])
             ->all();
     }
 
-    public function revogarSessao(int $userId, int $sessaoId): bool
+    /**
+     * @return bool|string true = revogada; 'atual' = era a sessão corrente (caller deve logout)
+     */
+    public function revogarSessao(int $userId, int $sessaoId): bool|string
     {
         $sessao = DB::table('seguranca.sessao_dispositivo')
             ->where('id', $sessaoId)
@@ -84,7 +87,13 @@ final class SessaoDispositivoService
             ->where('id', $sessaoId)
             ->update(['revoked_at' => now()]);
 
-        $this->tentarInvalidarSessao((string) $sessao->session_id);
+        $sessionId = (string) $sessao->session_id;
+        $this->tentarInvalidarSessao($sessionId);
+
+        $atual = (string) session()->getId();
+        if ($atual !== '' && hash_equals($atual, $sessionId)) {
+            return 'atual';
+        }
 
         return true;
     }
@@ -197,14 +206,34 @@ final class SessaoDispositivoService
         }
     }
 
+    /**
+     * Invalida a sessão no driver real (redis/file/database).
+     * Antes só apagava arquivo/tabela — com SESSION_DRIVER=redis o usuário
+     * permanecia autenticado após "encerrar".
+     */
     private function tentarInvalidarSessao(string $sessionId): void
     {
+        if ($sessionId === '') {
+            return;
+        }
+
+        try {
+            $handler = app('session')->getHandler();
+            if (is_object($handler) && method_exists($handler, 'destroy')) {
+                $handler->destroy($sessionId);
+            }
+        } catch (\Throwable) {
+            //
+        }
+
+        // Fallbacks explícitos (ambientes / drivers custom).
         $sessionPath = storage_path('framework/sessions/'.$sessionId);
         if (is_file($sessionPath)) {
             @unlink($sessionPath);
         }
 
-        if (config('session.driver') === 'database') {
+        $driver = (string) config('session.driver');
+        if ($driver === 'database') {
             try {
                 DB::table(config('session.table', 'sessions'))
                     ->where('id', $sessionId)
@@ -212,6 +241,34 @@ final class SessaoDispositivoService
             } catch (\Throwable) {
                 //
             }
+        }
+
+        if ($driver === 'redis') {
+            $this->tentarApagarChaveRedis($sessionId);
+        }
+    }
+
+    private function tentarApagarChaveRedis(string $sessionId): void
+    {
+        try {
+            $connection = config('session.connection');
+            $redis = $connection
+                ? \Illuminate\Support\Facades\Redis::connection($connection)
+                : \Illuminate\Support\Facades\Redis::connection();
+
+            $cookie = (string) config('session.cookie', 'laravel_session');
+            $prefixos = array_values(array_unique(array_filter([
+                '',
+                $cookie.':',
+                config('database.redis.options.prefix'),
+                (string) config('cache.prefix', ''),
+            ], static fn ($p) => $p !== null)));
+
+            foreach ($prefixos as $prefixo) {
+                $redis->del($prefixo.$sessionId);
+            }
+        } catch (\Throwable) {
+            // predis/phpredis / prefixo municipal
         }
     }
 }

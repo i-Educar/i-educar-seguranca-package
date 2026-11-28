@@ -21,10 +21,23 @@ final class MinhaSegurancaController extends Controller
         private readonly PoliticaSenhaService $politicaService,
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
         $user = Auth::user();
-        $userId = $user->getAuthIdentifier();
+        $userId = (int) $user->getAuthIdentifier();
+
+        if ($userId > 0 && config('seguranca.sessoes.rastrear', true)) {
+            try {
+                $this->sessaoService->registrarOuAtualizar(
+                    $userId,
+                    (string) $request->session()->getId(),
+                    (string) $request->ip(),
+                    (string) ($request->userAgent() ?? 'Unknown'),
+                );
+            } catch (\Throwable) {
+                //
+            }
+        }
 
         $politica = $this->politicaService->obterPolitica();
         $mfaData = $this->totpService->obterOuCriarSecret($userId);
