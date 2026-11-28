@@ -79,10 +79,12 @@ final class AvisoSegurancaContaService
         }
 
         $mfaAusente = false;
-        try {
-            $mfaAusente = ! $this->totpService->mfaAtivo($userId);
-        } catch (\Throwable) {
-            $mfaAusente = false;
+        if (! \iEducar\Packages\BuritiSeguranca\Support\MfaAmbiente::desativadoAqui()) {
+            try {
+                $mfaAusente = ! $this->totpService->mfaAtivo($userId);
+            } catch (\Throwable) {
+                $mfaAusente = false;
+            }
         }
 
         $avisos = [];

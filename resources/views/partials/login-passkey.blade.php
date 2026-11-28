@@ -1,4 +1,4 @@
-{{-- Botão de login com Passkey: só aparece se o dispositivo/navegador tiver WebAuthn. --}}
+{{-- Passkey: em dispositivos com autenticador de plataforma, prioriza e oculta matrícula/senha. --}}
 @if((bool) config('seguranca.passkeys.enabled', true))
     <style>
         .login-actions button.passkey {
@@ -11,7 +11,70 @@
         .login-actions button.passkey:hover:not(:disabled) { background: #f8fafc; border-color: #94a3b8; }
         .login-actions button.passkey:disabled { opacity: .65; cursor: not-allowed; }
         .login-actions button.passkey .fa { color: #0a9f3a; }
-        .login-passkey-msg { flex: 1 1 100%; margin: 4px 0 0; font-size: 12px; line-height: 1.35; color: #64748b; }
+
+        /* Modo passkey-primeiro: botão principal */
+        body.login-passkey-first .login-actions button.passkey {
+            flex: 1 1 100%;
+            width: 100%;
+            background: #0a9f3a !important;
+            border-color: #0a9f3a !important;
+            color: #fff !important;
+            order: -2;
+        }
+        body.login-passkey-first .login-actions button.passkey .fa { color: #fff !important; }
+        body.login-passkey-first .login-actions button.passkey:hover:not(:disabled) {
+            background: #088532 !important;
+            border-color: #088532 !important;
+        }
+        body.login-passkey-first .login-actions #form-login-submit,
+        body.login-passkey-first .login-credenciais-ocultaveis {
+            display: none !important;
+        }
+        body.login-passkey-first .login-form-kicker { display: none; }
+        body.login-passkey-first:not(.login-senha-aberta) .login-form-head h2::after { content: none; }
+
+        #btn-abrir-login-senha {
+            flex: 1 1 100%;
+            width: 100%;
+            order: 10;
+            margin: 4px 0 0;
+            min-height: 42px;
+            box-sizing: border-box;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 0;
+            background: transparent;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            padding: 8px 4px;
+        }
+        #btn-abrir-login-senha:hover { color: #0f172a; }
+        body.login-passkey-first #btn-abrir-login-senha { display: inline-flex; }
+        body.login-passkey-first.login-senha-aberta #btn-abrir-login-senha { display: none; }
+        body.login-passkey-first.login-senha-aberta .login-actions #form-login-submit,
+        body.login-passkey-first.login-senha-aberta .login-credenciais-ocultaveis {
+            display: revert !important;
+        }
+        body.login-passkey-first.login-senha-aberta .login-actions #form-login-submit {
+            display: inline-flex !important;
+        }
+        body.login-passkey-first.login-senha-aberta .login-actions button.passkey {
+            flex: 1 1 140px;
+            width: auto;
+            background: #fff !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #0f172a !important;
+            order: 0;
+        }
+        body.login-passkey-first.login-senha-aberta .login-actions button.passkey .fa { color: #0a9f3a !important; }
+
+        .login-passkey-msg { flex: 1 1 100%; margin: 4px 0 0; font-size: 12px; line-height: 1.35; color: #64748b; order: 5; }
         .login-passkey-msg.is-erro { color: #b42318; }
     </style>
     <button
@@ -23,9 +86,13 @@
         data-options-url="{{ route('seguranca.passkeys.login.options') }}"
         data-verify-url="{{ route('seguranca.passkeys.login.verify') }}"
         data-csrf="{{ csrf_token() }}"
+        data-abrir-senha="{{ ($errors->any() || old('login')) ? '1' : '0' }}"
     >
         <i class="fa fa-fingerprint" aria-hidden="true"></i>
         <span>Entrar com Passkey</span>
+    </button>
+    <button type="button" id="btn-abrir-login-senha" hidden aria-controls="form-login">
+        Usar matrícula e senha
     </button>
     <p id="login-passkey-msg" class="login-passkey-msg" hidden role="status"></p>
 
@@ -33,13 +100,92 @@
     (function () {
         var btn = document.getElementById('btn-login-passkey');
         var msg = document.getElementById('login-passkey-msg');
+        var btnSenha = document.getElementById('btn-abrir-login-senha');
         if (!btn) return;
 
         function suportado() {
             return !!(window.PublicKeyCredential && navigator.credentials && typeof navigator.credentials.get === 'function');
         }
 
-        function mostrarBotao() {
+        function marcarOcultaveis() {
+            var form = document.getElementById('form-login');
+            if (!form || form.getAttribute('data-passkey-wrap') === '1') return;
+            form.setAttribute('data-passkey-wrap', '1');
+
+            var nodes = [];
+            var login = document.getElementById('login');
+            var password = document.getElementById('password');
+            var eye = document.getElementById('eye');
+            var labels = form.querySelectorAll('label[for="login"], label[for="password"]');
+            var pwdField = form.querySelector('.password-field');
+            var hint = form.querySelector('.login-form-hint');
+            var remember = form.querySelector('.remember');
+
+            labels.forEach(function (el) { nodes.push(el); });
+            if (login) nodes.push(login);
+            if (pwdField) {
+                nodes.push(pwdField);
+            } else {
+                if (password) nodes.push(password);
+                if (eye) nodes.push(eye);
+            }
+            if (hint) nodes.push(hint);
+            if (remember) nodes.push(remember);
+
+            nodes.forEach(function (el) {
+                if (el && el.classList) el.classList.add('login-credenciais-ocultaveis');
+            });
+        }
+
+        function atualizarCopy(passkeyFirst, senhaAberta) {
+            var kicker = document.querySelector('.login-form-kicker');
+            var h2 = document.querySelector('.login-form-head h2');
+            var lead = document.querySelector('.login-form-lead');
+            if (!h2) return;
+            if (!h2.getAttribute('data-copy-orig')) {
+                h2.setAttribute('data-copy-orig', h2.textContent || '');
+                if (kicker) kicker.setAttribute('data-copy-orig', kicker.textContent || '');
+                if (lead) lead.setAttribute('data-copy-orig', lead.textContent || '');
+            }
+            if (passkeyFirst && !senhaAberta) {
+                if (kicker) kicker.textContent = 'Acesso rápido';
+                h2.textContent = 'Entrar com Passkey';
+                if (lead) lead.textContent = 'Use a biometria ou a chave deste dispositivo. Matrícula e senha ficam disponíveis abaixo.';
+            } else {
+                if (kicker) kicker.textContent = kicker.getAttribute('data-copy-orig') || 'Credenciais';
+                h2.textContent = h2.getAttribute('data-copy-orig') || 'Acesse sua conta';
+                if (lead) lead.textContent = lead.getAttribute('data-copy-orig') || '';
+            }
+        }
+
+        function priorizarPasskey() {
+            marcarOcultaveis();
+            document.body.classList.add('login-passkey-first');
+            document.body.classList.remove('login-senha-aberta');
+            btn.hidden = false;
+            btn.setAttribute('aria-hidden', 'false');
+            if (btnSenha) {
+                btnSenha.hidden = false;
+                btnSenha.setAttribute('aria-expanded', 'false');
+            }
+            atualizarCopy(true, false);
+            // Passkey como ação principal: tira autofocus do campo oculto.
+            var loginEl = document.getElementById('login');
+            if (loginEl) loginEl.removeAttribute('autofocus');
+            try { btn.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+        }
+
+        function abrirSenha() {
+            document.body.classList.add('login-senha-aberta');
+            if (btnSenha) btnSenha.setAttribute('aria-expanded', 'true');
+            atualizarCopy(true, true);
+            var loginEl = document.getElementById('login');
+            if (loginEl) {
+                try { loginEl.focus(); } catch (e) { /* ignore */ }
+            }
+        }
+
+        function mostrarBotaoSomente() {
             btn.hidden = false;
             btn.setAttribute('aria-hidden', 'false');
         }
@@ -79,14 +225,29 @@
 
         if (!suportado()) return;
 
-        // Preferência: só mostra se houver autenticador de plataforma (Face ID, Touch ID, Windows Hello…).
+        // Dispositivo com autenticador de plataforma (Face ID, Touch ID, Windows Hello…).
         var ready = Promise.resolve(true);
         if (typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function') {
             ready = PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(function () { return true; });
         }
         ready.then(function (ok) {
-            if (ok !== false) mostrarBotao();
+            if (ok === false) {
+                // WebAuthn genérico sem plataforma: mostra botão, mantém formulário visível.
+                mostrarBotaoSomente();
+                return;
+            }
+            priorizarPasskey();
+            // Após erro de senha / old input: já abre matrícula/senha.
+            if (btn.getAttribute('data-abrir-senha') === '1') {
+                abrirSenha();
+            }
         });
+
+        if (btnSenha) {
+            btnSenha.addEventListener('click', function () {
+                abrirSenha();
+            });
+        }
 
         btn.addEventListener('click', async function () {
             var loginEl = document.getElementById('login');

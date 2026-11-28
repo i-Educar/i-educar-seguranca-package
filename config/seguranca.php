@@ -38,6 +38,8 @@ return [
         'obrigatorio' => env('SEGURANCA_MFA_OBRIGATORIO', false),
         'janela' => env('SEGURANCA_MFA_JANELA', 1), // ±1 intervalo de 30s
         'recovery_codes_count' => 10,
+        // Em localhost / APP_ENV=local não exige desafio MFA (fatores no banco permanecem).
+        'desativar_localhost' => env('SEGURANCA_MFA_DESATIVAR_LOCALHOST', true),
     ],
 
     /*

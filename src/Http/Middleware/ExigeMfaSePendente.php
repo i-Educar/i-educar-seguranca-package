@@ -4,6 +4,7 @@ namespace iEducar\Packages\BuritiSeguranca\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use iEducar\Packages\BuritiSeguranca\Support\MfaAmbiente;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -13,6 +14,14 @@ final class ExigeMfaSePendente
 {
     public function handle(Request $request, Closure $next): Response
     {
+        if (MfaAmbiente::desativadoAqui($request)) {
+            if (session()->has('mfa.pending_user_id')) {
+                session()->forget('mfa.pending_user_id');
+            }
+
+            return $next($request);
+        }
+
         if (! session()->has('mfa.pending_user_id')) {
             return $next($request);
         }
