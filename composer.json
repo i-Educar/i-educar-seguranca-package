@@ -1,54 +1,54 @@
 {
-    "name": "buriti/i-educar-seguranca-package",
-    "description": "Segurança e autenticação avançada (MFA, Passkeys, Políticas de Senha) para o i-Educar 2.12.",
-    "version": "0.1.0",
-    "type": "library",
-    "license": "GPL-2.0-or-later",
-    "keywords": [
-        "ieducar",
-        "buriti",
-        "laguna",
-        "seguranca",
-        "mfa",
-        "passkeys",
-        "2.12"
-    ],
-    "authors": [
-        {
-            "name": "Buriti"
-        }
-    ],
-    "require": {
-        "php": ">=8.3",
-        "illuminate/support": "^11.0|^12.0|^13.0",
-        "pragmarx/google2fa": "^8.0",
-        "bacon/bacon-qr-code": "^3.0"
-    },
-    "autoload": {
-        "psr-4": {
-            "iEducar\\Packages\\BuritiSeguranca\\": "src/"
-        }
-    },
-    "extra": {
-        "laravel": {
-            "providers": [
-                "iEducar\\Packages\\BuritiSeguranca\\Providers\\SegurancaServiceProvider"
-            ]
-        },
-        "ieducar": {
-            "compatible": [
-                "2.12"
-            ],
-            "min": "2.12.0",
-            "notes": "Alvo exclusivo i-Educar 2.12 (PHP ≥ 8.3, Illuminate ^11|^12|^13)."
-        },
-        "idiario": {
-            "compatible": true,
-            "via": "API i-Educar 2.12 + SSO (IdiarioPortal)",
-            "notes": "Compatível com Portabilis i-Diário no espelho Laguna; autenticação via sync do core."
-        }
-    },
-    "config": {
-        "sort-packages": true
+  "name": "buriti/i-educar-seguranca-package",
+  "description": "Segurança e autenticação avançada (MFA, Passkeys, Políticas de Senha) para o i-Educar 2.12.",
+  "version": "0.1.1",
+  "type": "library",
+  "license": "GPL-2.0-or-later",
+  "keywords": [
+    "ieducar",
+    "buriti",
+    "laguna",
+    "seguranca",
+    "mfa",
+    "passkeys",
+    "2.12"
+  ],
+  "authors": [
+    {
+      "name": "Buriti"
     }
+  ],
+  "require": {
+    "php": ">=8.3",
+    "illuminate/support": "^11.0|^12.0|^13.0",
+    "pragmarx/google2fa": "^8.0",
+    "bacon/bacon-qr-code": "^3.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "iEducar\\Packages\\BuritiSeguranca\\": "src/"
+    }
+  },
+  "extra": {
+    "laravel": {
+      "providers": [
+        "iEducar\\Packages\\BuritiSeguranca\\Providers\\SegurancaServiceProvider"
+      ]
+    },
+    "ieducar": {
+      "compatible": [
+        "2.12"
+      ],
+      "min": "2.12.0",
+      "notes": "Alvo exclusivo i-Educar 2.12 (PHP ≥ 8.3, Illuminate ^11|^12|^13)."
+    },
+    "idiario": {
+      "compatible": true,
+      "via": "API i-Educar 2.12 + SSO (IdiarioPortal)",
+      "notes": "Compatível com Portabilis i-Diário no espelho Laguna; autenticação via sync do core."
+    }
+  },
+  "config": {
+    "sort-packages": true
+  }
 }

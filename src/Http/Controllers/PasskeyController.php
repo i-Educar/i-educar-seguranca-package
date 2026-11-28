@@ -60,35 +60,61 @@ final class PasskeyController extends Controller
 
     public function loginOptions(Request $request)
     {
+        if (! $this->passkeyService->passkeysAtivas()) {
+            return response()->json(['message' => 'Passkeys desabilitadas.'], 403);
+        }
+
         $request->validate([
-            'username' => 'required|string',
+            'username' => 'nullable|string|max:120',
         ]);
 
-        $options = $this->passkeyService->gerarOptionsLogin($request->username);
+        $options = $this->passkeyService->gerarOptionsLogin(
+            $request->input('username')
+        );
 
         return response()->json($options);
     }
 
     public function loginVerify(Request $request)
     {
+        if (! $this->passkeyService->passkeysAtivas()) {
+            return response()->json(['success' => false, 'message' => 'Passkeys desabilitadas.'], 403);
+        }
+
         $request->validate([
-            'username' => 'required|string',
+            'username' => 'nullable|string|max:120',
             'credential' => 'required|array',
         ]);
 
-        $userId = $this->passkeyService->verificarLogin($request->username, $request->credential);
+        $userId = $this->passkeyService->verificarLogin(
+            $request->input('username'),
+            $request->input('credential', []),
+        );
 
-        if (!$userId) {
-            return response()->json(['success' => false, 'message' => 'Falha na autenticação.'], 401);
+        if (! $userId) {
+            return response()->json(['success' => false, 'message' => 'Falha na autenticação com passkey.'], 401);
         }
 
         $user = \App\User::find($userId);
-        
-        if ($user) {
-            Auth::login($user);
-            return response()->json(['success' => true, 'redirect' => '/intranet']);
+
+        if ($user === null || (method_exists($user, 'isActive') && ! $user->isActive())) {
+            return response()->json(['success' => false, 'message' => 'Usuário não encontrado ou inativo.'], 404);
         }
 
-        return response()->json(['success' => false, 'message' => 'Usuário não encontrado.'], 404);
+        Auth::login($user, false);
+        $request->session()->regenerate();
+
+        $redirect = method_exists($user, 'getHomeRedirect')
+            ? (string) $user->getHomeRedirect()
+            : url('/home');
+
+        if ($redirect === '' || $redirect === '/') {
+            $redirect = url('/home');
+        }
+
+        return response()->json([
+            'success' => true,
+            'redirect' => $redirect,
+        ]);
     }
 }
