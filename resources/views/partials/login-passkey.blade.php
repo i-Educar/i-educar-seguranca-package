@@ -155,7 +155,7 @@
                     throw new Error(result.message || 'Passkey não reconhecida.');
                 }
                 setMsg('Acesso liberado…', false);
-                window.location.href = result.redirect || '/home';
+                window.location.href = result.redirect || '/painel';
             } catch (err) {
                 var texto = (err && err.name === 'NotAllowedError')
                     ? 'Autenticação cancelada ou bloqueada pelo dispositivo.'

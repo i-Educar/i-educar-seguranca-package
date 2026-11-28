@@ -106,10 +106,11 @@ final class PasskeyController extends Controller
 
         $redirect = method_exists($user, 'getHomeRedirect')
             ? (string) $user->getHomeRedirect()
-            : url('/home');
+            : url('/painel');
 
-        if ($redirect === '' || $redirect === '/') {
-            $redirect = url('/home');
+        // Destinos legados (/home, /) quebram com 404 — alinhar ao LoginController.
+        if ($redirect === '' || $redirect === '/' || str_ends_with(rtrim($redirect, '/'), '/home')) {
+            $redirect = url('/painel');
         }
 
         return response()->json([

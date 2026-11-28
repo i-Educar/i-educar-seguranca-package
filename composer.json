@@ -1,7 +1,7 @@
 {
   "name": "buriti/i-educar-seguranca-package",
   "description": "Segurança e autenticação avançada (MFA, Passkeys, Políticas de Senha) para o i-Educar 2.12.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "library",
   "license": "GPL-2.0-or-later",
   "keywords": [
